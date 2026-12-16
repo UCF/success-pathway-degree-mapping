@@ -11,8 +11,8 @@ namespace DegreeMapping.Models
 {
     public class User
     {
-        public bool Authenticated { get; set; }
-        public bool Authorized { get; set; }
+        public bool Authenticated { get; set; } = false;
+        public bool Authorized { get; set; } = false;
         public string  DisplayName {get; set; }
         public string Email { get; set; }
         public string NID { get; set; }
@@ -24,13 +24,13 @@ namespace DegreeMapping.Models
 
         public User()
         {
-            RoleId = 3;
+            //RoleId = 3;
         }
         public User(string nid)
         {
             NID = nid;
-            RoleId = 3;
-            Allowed(nid);
+			//RoleId = 3;
+			Allowed(nid);
         }
 
         public static void Insert(string nid)
@@ -66,7 +66,6 @@ namespace DegreeMapping.Models
 
         public void Allowed(string nid)
         {
-            Authorized = false;
             using (SqlConnection cn = new SqlConnection(Database.DC_DegreeMapping))
             {
                 cn.Open();
