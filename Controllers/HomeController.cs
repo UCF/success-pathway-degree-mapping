@@ -46,8 +46,9 @@ namespace DegreeMapping.Controllers
                 else 
                 {
                     u = user;
-                    if (!u.Authorized) { u.Message += "Account not authorized"; }
-                    if (!u.Authenticated) { u.Message += "Account not authenticated"; }
+                    u.Password = string.Empty;
+					if (!u.Authorized) { u.Message = "Account not authorized"; }
+                    if (!u.Authenticated) { u.Message = "Account not authenticated"; }
                 }
             }
             return View(u);
