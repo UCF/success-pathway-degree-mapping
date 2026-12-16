@@ -9,17 +9,14 @@ using System.DirectoryServices.AccountManagement;
 using System.DirectoryServices.Protocols;
 using System.Configuration;
 using System.Dynamic;
+using System.Web.UI.WebControls;
+using System.Web.Mvc;
+using Microsoft.CSharp;
 
 namespace DegreeMapping.Models
 {
     public class Authentication
     {
-        protected static string ServiceAcct { get { return "svc_ucn_Degreemap"; } }
-
-        protected static string ServiceAcctPass { get { return "l#j5I)XXGDY951D1m!b2rc7@Q"; } }
-
-        public static string OU_SLAS { get { return "RC CE Web Admins"; } }
-
         public static int LoginTimeOut { get { return 60; } }
 
         /// <summary>
@@ -31,11 +28,14 @@ namespace DegreeMapping.Models
         /// <param name="u"></param>
         public Authentication(string nid, string password, ref Models.User u)
         {
-            //SetFakeAuthentication(ref u);
-            //return;
-
-            using (var context = new PrincipalContext(ContextType.Domain, "NET", "NET\\" + ServiceAcct, ServiceAcctPass))
+            if (string.IsNullOrWhiteSpace(nid) || string.IsNullOrWhiteSpace(password) || !u.Authorized)
             {
+				u.Authenticated = false;
+                return;
+			}
+
+			using (var context = new PrincipalContext(ContextType.Domain, null))
+			{
                 bool isValidAccount = context.ValidateCredentials(nid, password, ContextOptions.Negotiate);
                 if (isValidAccount)
                 {
@@ -46,31 +46,23 @@ namespace DegreeMapping.Models
                     u.NID = oUserPrincipal.Name;
                     u.FirstName = oUserPrincipal.GivenName;
                     u.LastName = oUserPrincipal.Surname;
-                    //Check if person is in a specific OU
-                    //PrincipalSearchResult<Principal> oPrincipalSearchResult = oUserPrincipal.GetGroups();
-                    //foreach (Principal oResult in oPrincipalSearchResult)
-                    //{
-                    //    if (oResult.Name == OU_SLAS)
-                    //    {
-                    //        u.Authorized = Models.User.a;
-                    //    }
-                    //}
-                }
-                FormsAuthentication(u);
-            }
+					//Check if person is in a specific OU
+					//PrincipalSearchResult<Principal> oPrincipalSearchResult = oUserPrincipal.GetGroups();
+					//foreach (Principal oResult in oPrincipalSearchResult)
+					//{
+					//    if (oResult.Name == OU_SLAS)
+					//    {
+					//        u.Authorized = Models.User.a;
+					//    }
+					//}
+					FormsAuthentication(u);
+				}
+                else
+                {
+                    u.Authenticated = false;
+				}
+			}
         }
-
-        public void SetFakeAuthentication(ref Models.User u)
-        {
-                u.Authenticated = true;//System.Web.HttpContext.Current.User.Identity.IsAuthenticated;
-                u.DisplayName = "Joseph";
-                u.Email = "Joseph.Giron@ucf.edu";
-                u.NID = "jgiron";
-                u.FirstName = "Joseph";
-                u.LastName = "Giron";
-                FormsAuthentication(u);
-        }
-
 
         private static void FormsAuthentication(User u)
         {
